@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>🌍 せかい国旗クイズ</title>
+  <!-- アイコン（ちきゅまる） -->
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-title" content="国旗クイズ">
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   <style>
     :root {
@@ -62,6 +67,7 @@
 
     .screen { display: none; padding: 20px 16px 32px; }
     .screen.active { display: block; }
+    #screen-quiz { padding-bottom: 16px; }
 
     /* ===== HOME ===== */
     .home-title {
@@ -463,7 +469,7 @@
     <div class="score-badge" id="score-badge">⭐ <span id="score-display">0</span></div>
   </div>
 
-  <div style="padding: 0 0 16px;">
+  <div>
     <div class="quiz-card" id="quiz-card">
       <div class="quiz-label" id="quiz-label">この国旗はどの国？</div>
       <img class="flag-img" id="quiz-flag" src="" alt="国旗" style="display:none">
@@ -872,6 +878,19 @@ function showResultPanel(correct){
   if(c.origin){ originEl.innerHTML=`<div class="origin-label">🚩 国旗の由来</div>${c.origin}`; originEl.style.display=""; }
   else { originEl.style.display="none"; }
   document.getElementById("result-panel").style.display="block";
+  scrollToResult();
+}
+
+// 解答表示時に最下部（「つぎへ」ボタン）まで自動スクロール
+function scrollToResult(){
+  const toBottom=()=>{
+    if(!state.answered) return;  // すでに次の問題へ進んでいたら何もしない
+    window.scrollTo({top:document.documentElement.scrollHeight, behavior:"smooth"});
+  };
+  requestAnimationFrame(toBottom);
+  // 国旗画像の読み込みで高さが変わった場合に備えてもう一度
+  const flag=document.getElementById("result-flag");
+  if(!flag.complete) flag.addEventListener("load",toBottom,{once:true});
 }
 
 function nextQuestion(){ loadQuestion(); }
